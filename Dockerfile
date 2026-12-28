@@ -168,14 +168,15 @@ COPY --from=skopeo /go/github.com/containers/skopeo/default-policy.json /etc/con
 ENV PATH /busybox:/container-image-tools/bin:/bin
 ENV DOCKER_CONFIG /container-image-tools/.docker/
 ENV SSL_CERT_DIR=/container-image-tools/ssl/certs
+# Do not create /etc/ssl/certs here: kaniko builds in this root filesystem, and a symlink into the ignored
+# /container-image-tools makes it drop the CA certificates installed by the image being built
+ENV SSL_CERT_FILE=/container-image-tools/ssl/certs/ca-certificates.crt
 ENV HOME /root
 ENV USER root
 
 RUN ["/busybox/mkdir", "-p", "/bin"]
 RUN ["/busybox/ln", "-s", "/busybox/sh", "/bin/sh"]
 RUN ["/busybox/ln", "-s", "/busybox/sed", "/bin/sed"]
-RUN ["/busybox/mkdir", "-p", "/etc/ssl"]
-RUN ["/busybox/ln", "-s", "/container-image-tools/ssl/certs", "/etc/ssl/certs"]
 
 WORKDIR /workdir
 
